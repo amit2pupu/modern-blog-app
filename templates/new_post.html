@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}New Post - Modern Blog{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto fade-in">
+    <div class="mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">Create New Post</h1>
+        <p class="text-gray-600">Share your thoughts with the world using markdown formatting.</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <form method="POST" class="p-8">
+            <!-- Title -->
+            <div class="mb-6">
+                <label for="title" class="block text-sm font-medium text-gray-700 mb-2">Title</label>
+                <input type="text" 
+                       id="title" 
+                       name="title" 
+                       required 
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                       placeholder="Enter your post title...">
+            </div>
+
+            <!-- Author -->
+            <div class="mb-6">
+                <label for="author" class="block text-sm font-medium text-gray-700 mb-2">Author</label>
+                <input type="text" 
+                       id="author" 
+                       name="author" 
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                       placeholder="Your name (optional)">
+            </div>
+
+            <!-- Tags -->
+            <div class="mb-6">
+                <label for="tags" class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                <input type="text" 
+                       id="tags" 
+                       name="tags" 
+                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                       placeholder="Separate tags with commas (e.g., technology, tutorial, tips)">
+            </div>
+
+            <!-- Content Editor -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-2">
+                    <label for="content" class="block text-sm font-medium text-gray-700">Content</label>
+                    <div class="flex items-center space-x-4">
+                        <button type="button" 
+                                id="preview-btn" 
+                                class="text-sm text-purple-600 hover:text-purple-700 font-medium transition-colors">
+                            Preview
+                        </button>
+                        <button type="button" 
+                                id="edit-btn" 
+                                class="text-sm text-gray-600 hover:text-gray-700 font-medium transition-colors hidden">
+                            Edit
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Editor Tabs -->
+                <div class="border border-gray-300 rounded-lg overflow-hidden">
+                    <!-- Markdown Editor -->
+                    <div id="editor-container">
+                        <div class="bg-gray-50 px-4 py-2 border-b border-gray-200">
+                            <div class="flex items-center space-x-4 text-sm text-gray-600">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    Markdown Editor
+                                </span>
+                                <span>Supports **bold**, *italic*, `code`, and more!</span>
+                            </div>
+                        </div>
+                        <textarea id="content" 
+                                  name="content" 
+                                  required 
+                                  rows="20" 
+                                  class="w-full px-4 py-4 border-0 focus:ring-0 resize-none font-mono text-sm"
+                                  placeholder="# Your Post Title
+
+Write your content here using **Markdown** formatting!
+
+## Features you can use:
+
+- **Bold text** with **double asterisks**
+- *Italic text* with *single asterisks*
+- `Inline code` with backticks
+- [Links](https://example.com)
+- Lists like this one
+
+```python
+# Code blocks with syntax highlighting
+def hello_world():
+    print('Hello, World!')
+```
+
+> Blockquotes for important notes
+
+---
+
+Happy writing! 🚀"></textarea>
+                    </div>
+                    
+                    <!-- Preview Container -->
+                    <div id="preview-container" class="hidden">
+                        <div class="bg-gray-50 px-4 py-2 border-b border-gray-200">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                                Preview
+                            </div>
+                        </div>
+                        <div id="preview-content" class="px-4 py-4 markdown-content min-h-96 bg-white">
+                            <!-- Preview content will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Markdown Help -->
+                <div class="mt-2 text-sm text-gray-500">
+                    <details class="cursor-pointer">
+                        <summary class="hover:text-gray-700 transition-colors">Markdown formatting help</summary>
+                        <div class="mt-2 p-4 bg-gray-50 rounded-lg">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                <div>
+                                    <strong>Headers:</strong> # H1, ## H2, ### H3<br>
+                                    <strong>Bold:</strong> **bold text**<br>
+                                    <strong>Italic:</strong> *italic text*<br>
+                                    <strong>Code:</strong> `inline code`
+                                </div>
+                                <div>
+                                    <strong>Links:</strong> [text](url)<br>
+                                    <strong>Lists:</strong> - item or 1. item<br>
+                                    <strong>Quotes:</strong> > quote text<br>
+                                    <strong>Code blocks:</strong> ```language
+                                </div>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex items-center justify-between">
+                <a href="{{ url_for('home') }}" 
+                   class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        class="px-8 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium rounded-lg hover:from-purple-700 hover:to-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+                    Publish Post
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const previewBtn = document.getElementById('preview-btn');
+    const editBtn = document.getElementById('edit-btn');
+    const editorContainer = document.getElementById('editor-container');
+    const previewContainer = document.getElementById('preview-container');
+    const contentTextarea = document.getElementById('content');
+    const previewContent = document.getElementById('preview-content');
+
+    previewBtn.addEventListener('click', function() {
+        const content = contentTextarea.value;
+        
+        // Show loading state
+        previewContent.innerHTML = '<div class="flex items-center justify-center py-8"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div></div>';
+        
+        // Fetch preview
+        fetch('/preview', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ content: content })
+        })
+        .then(response => response.json())
+        .then(data => {
+            previewContent.innerHTML = data.html || '<p class="text-gray-500 italic">No content to preview</p>';
+            
+            // Switch to preview mode
+            editorContainer.classList.add('hidden');
+            previewContainer.classList.remove('hidden');
+            previewBtn.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            previewContent.innerHTML = '<p class="text-red-500">Error loading preview</p>';
+        });
+    });
+
+    editBtn.addEventListener('click', function() {
+        // Switch back to editor mode
+        previewContainer.classList.add('hidden');
+        editorContainer.classList.remove('hidden');
+        editBtn.classList.add('hidden');
+        previewBtn.classList.remove('hidden');
+    });
+
+    // Auto-resize textarea
+    contentTextarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+});
+</script>
+{% endblock %}

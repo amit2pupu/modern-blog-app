@@ -1,0 +1,19 @@
+# GitHub Deployment Commands
+# Replace YOUR_USERNAME with your actual GitHub username
+
+# 1. Add GitHub remote (run this in your project directory)
+git remote add origin https://github.com/YOUR_USERNAME/modern-blog-app.git
+
+# 2. Push to GitHub
+git push -u origin main
+
+# 3. For future updates (after making changes)
+git add .
+git commit -m "Update blog content"
+git push
+
+# Your repository will be at:
+# https://github.com/YOUR_USERNAME/modern-blog-app
+
+# After Render deployment, your live blog will be at:
+# https://modern-blog-app.onrender.com (or your chosen name)
