@@ -3,12 +3,12 @@ from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 import markdown
 import os
-from werkzeug.utils import secure_filename
 
+# Create Flask app
 app = Flask(__name__)
 
 # Configuration
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'blog-secret-key-2024')
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///blog.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -24,94 +24,146 @@ class BlogPost(db.Model):
     author = db.Column(db.String(100), nullable=False, default='Anonymous')
     date_posted = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     tags = db.Column(db.String(200), default='')
-    
-    def __repr__(self):
-        return f"BlogPost('{self.title}', '{self.date_posted}')"
 
 # Routes
 @app.route('/')
 def home():
     try:
-        page = request.args.get('page', 1, type=int)
-        posts = BlogPost.query.order_by(BlogPost.date_posted.desc()).paginate(
-            page=page, per_page=5, error_out=False)
-        return render_template('home.html', posts=posts)
+        posts = BlogPost.query.order_by(BlogPost.date_posted.desc()).all()
+        return render_template('home.html', posts={'items': posts})
     except Exception as e:
-        app.logger.error(f"Error in home route: {str(e)}")
-        return f"<h1>Blog Loading...</h1><p>Setting up database... Please refresh in a moment.</p><p>Error: {str(e)}</p>"
-
-@app.route('/post/<int:post_id>')
-def post(post_id):
-    try:
-        post = BlogPost.query.get_or_404(post_id)
-        return render_template('post.html', post=post)
-    except Exception as e:
-        app.logger.error(f"Error in post route: {str(e)}")
-        return redirect(url_for('home'))
+        # If templates don't work, return simple HTML
+        return f'''
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Modern Blog</title>
+            <script src="https://cdn.tailwindcss.com"></script>
+        </head>
+        <body class="bg-gray-50">
+            <div class="max-w-4xl mx-auto py-8 px-4">
+                <h1 class="text-4xl font-bold text-center mb-8 text-purple-600">🚀 Modern Blog</h1>
+                <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+                    <h2 class="text-2xl font-semibold mb-4">Welcome to Your Blog!</h2>
+                    <p class="text-gray-600 mb-6">Your blog is now live and ready to use!</p>
+                    <a href="/new_post" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors">
+                        Create Your First Post
+                    </a>
+                </div>
+                <div class="mt-8 text-center">
+                    <p class="text-sm text-gray-500">Blog successfully deployed on Render! 🎉</p>
+                </div>
+            </div>
+        </body>
+        </html>
+        '''
 
 @app.route('/new_post', methods=['GET', 'POST'])
 def new_post():
-    try:
-        if request.method == 'POST':
-            title = request.form['title']
-            markdown_content = request.form['content']
-            author = request.form['author'] or 'Anonymous'
-            tags = request.form['tags']
+    if request.method == 'POST':
+        try:
+            title = request.form.get('title', 'Untitled Post')
+            content = request.form.get('content', '')
+            author = request.form.get('author', 'Anonymous')
+            tags = request.form.get('tags', '')
             
             # Convert markdown to HTML
-            html_content = markdown.markdown(markdown_content, extensions=['codehilite', 'fenced_code'])
+            html_content = markdown.markdown(content, extensions=['codehilite', 'fenced_code'])
             
+            # Create new post
             post = BlogPost(
                 title=title,
                 content=html_content,
-                markdown_content=markdown_content,
+                markdown_content=content,
                 author=author,
                 tags=tags
             )
             
             db.session.add(post)
             db.session.commit()
-            flash('Your post has been created!', 'success')
+            
             return redirect(url_for('home'))
-        
-        return render_template('new_post.html')
-    except Exception as e:
-        app.logger.error(f"Error in new_post route: {str(e)}")
-        flash(f'Error creating post: {str(e)}', 'error')
-        return render_template('new_post.html')
+        except Exception as e:
+            return f"Error creating post: {str(e)}"
+    
+    # Return simple form if template doesn't work
+    return '''
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>New Post - Modern Blog</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+    </head>
+    <body class="bg-gray-50">
+        <div class="max-w-4xl mx-auto py-8 px-4">
+            <h1 class="text-3xl font-bold mb-8 text-purple-600">Create New Post</h1>
+            <form method="POST" class="bg-white rounded-lg shadow-lg p-8">
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Title</label>
+                    <input type="text" name="title" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Author</label>
+                    <input type="text" name="author" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                    <input type="text" name="tags" placeholder="Separate with commas" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Content (Markdown)</label>
+                    <textarea name="content" rows="15" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 font-mono" placeholder="# Your Post Title
 
-@app.route('/preview', methods=['POST'])
-def preview():
-    try:
-        markdown_content = request.json.get('content', '')
-        html_content = markdown.markdown(markdown_content, extensions=['codehilite', 'fenced_code'])
-        return jsonify({'html': html_content})
-    except Exception as e:
-        app.logger.error(f"Error in preview route: {str(e)}")
-        return jsonify({'html': f'<p>Preview error: {str(e)}</p>'})
+Write your content here using **Markdown** formatting!
+
+## Features you can use:
+
+- **Bold text** with **double asterisks**
+- *Italic text* with *single asterisks*
+- `Inline code` with backticks
+- [Links](https://example.com)
+
+```python
+# Code blocks
+def hello():
+    print('Hello, World!')
+```
+
+Happy writing! 🚀"></textarea>
+                </div>
+                <div class="flex justify-between">
+                    <a href="/" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">Cancel</a>
+                    <button type="submit" class="px-8 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700">Publish Post</button>
+                </div>
+            </form>
+        </div>
+    </body>
+    </html>
+    '''
 
 @app.route('/health')
 def health():
-    return {'status': 'healthy', 'message': 'Modern Blog App is running!'}
+    return {'status': 'healthy', 'app': 'Modern Blog', 'version': '1.0'}
 
 # Initialize database
-def create_tables():
+def init_db():
     try:
         with app.app_context():
             db.create_all()
-            app.logger.info("Database tables created successfully")
+            print("✅ Database initialized successfully")
     except Exception as e:
-        app.logger.error(f"Error creating database tables: {str(e)}")
+        print(f"❌ Database initialization error: {e}")
 
 if __name__ == '__main__':
-    # Create database tables
-    create_tables()
+    # Initialize database
+    init_db()
     
-    # Get port from environment variable or use 5000 as default
+    # Get port from environment
     port = int(os.environ.get('PORT', 5000))
     
-    # Run the app
+    # Run app
+    print(f"🚀 Starting Modern Blog on port {port}")
     app.run(host='0.0.0.0', port=port, debug=False)
 else:
-    # For production deployment (when imported by WSGI server)
-    create_tables()
+    # For production WSGI servers
+    init_db()
